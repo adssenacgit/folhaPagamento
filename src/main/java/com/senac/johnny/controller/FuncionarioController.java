@@ -1,9 +1,12 @@
 package com.senac.johnny.controller;
 
+import com.senac.johnny.dto.LoginUserDto;
+import com.senac.johnny.dto.RecoveryJwtTokenDto;
 import com.senac.johnny.dto.request.FuncionarioRequest;
 import com.senac.johnny.dto.response.FuncionarioResponse;
 import com.senac.johnny.entity.Funcionario;
 import com.senac.johnny.service.FuncionarioService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,6 +34,12 @@ public class FuncionarioController {
     @PostMapping("/criar")
     public ResponseEntity<FuncionarioResponse> criarFuncionario(@RequestBody FuncionarioRequest funcionarioRequest){
         return ResponseEntity.ok(funcionarioService.criarFuncionario(funcionarioRequest));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<RecoveryJwtTokenDto> loginFuncionario(@RequestBody LoginUserDto loginUserDto){
+        RecoveryJwtTokenDto tokenDto = funcionarioService.autenticarFuncionario(loginUserDto);
+        return new ResponseEntity<>(tokenDto, HttpStatus.OK);
     }
 
 }

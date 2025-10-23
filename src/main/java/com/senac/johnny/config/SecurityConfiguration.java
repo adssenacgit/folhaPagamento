@@ -22,9 +22,8 @@ public class SecurityConfiguration {
     private UserAuthenticationFilter userAuthenticationFilter;
 
     public static final String [] ENDPOINTS_WITH_AUTHENTICATION_NOT_REQUIRED = {
-            "/api/funcionario/criar",
-            "/users/login", // Url que usaremos para fazer login
-            "/users", // Url que usaremos para criar um usuário
+            "/api/funcionario/criar", // Url que usaremos para criar um usuário
+            "/api/funcionario/login", // Url que usaremos para fazer login
             "/h2-console",
             // 🔓 Swagger/OpenAPI UI
             "/v3/api-docs/**",
@@ -34,7 +33,7 @@ public class SecurityConfiguration {
 
     // Endpoints que requerem autenticação para serem acessados
     public static final String [] ENDPOINTS_WITH_AUTHENTICATION_REQUIRED = {
-            "/users/test"
+            "/api/funcionario/listar",
     };
 
     // Endpoints que só podem ser acessador por usuários com permissão de cliente

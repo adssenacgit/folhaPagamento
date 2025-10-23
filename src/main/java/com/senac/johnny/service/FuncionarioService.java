@@ -1,12 +1,17 @@
 package com.senac.johnny.service;
 
 import com.senac.johnny.config.SecurityConfiguration;
+import com.senac.johnny.dto.LoginUserDto;
+import com.senac.johnny.dto.RecoveryJwtTokenDto;
 import com.senac.johnny.dto.request.FuncionarioRequest;
 import com.senac.johnny.dto.response.FuncionarioResponse;
 import com.senac.johnny.entity.Funcionario;
 import com.senac.johnny.entity.Role;
 import com.senac.johnny.entity.RoleName;
 import com.senac.johnny.repository.FuncionarioRepository;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,10 +21,16 @@ public class FuncionarioService {
     private final FuncionarioRepository funcionarioRepository;
     private final SecurityConfiguration securityConfig;
     private final RoleService roleService;
-    public FuncionarioService(FuncionarioRepository funcionarioRepository, SecurityConfiguration securityConfig, RoleService roleService) {
+    private final AuthenticationManager authenticationManager;
+    private final JwtTokenService jwtTokenService;
+
+
+    public FuncionarioService(FuncionarioRepository funcionarioRepository, SecurityConfiguration securityConfig, RoleService roleService, AuthenticationManager authenticationManager, JwtTokenService jwtTokenService) {
         this.funcionarioRepository = funcionarioRepository;
         this.securityConfig = securityConfig;
         this.roleService = roleService;
+        this.authenticationManager = authenticationManager;
+        this.jwtTokenService = jwtTokenService;
     }
     public FuncionarioResponse criarFuncionario(FuncionarioRequest funcionarioRequest){
 
@@ -51,5 +62,17 @@ public class FuncionarioService {
     }
     public Funcionario listaPorId(Integer id){
         return funcionarioRepository.findById(id).orElse(null);
+    }
+
+    public RecoveryJwtTokenDto autenticarFuncionario(LoginUserDto loginUserDto) {
+        //passo1
+        UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken;
+        usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(loginUserDto.matricula(), loginUserDto.chaveAcesso());
+        //passo2
+        Authentication authentication = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
+        //passo3
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+        //passo4
+        return new RecoveryJwtTokenDto(jwtTokenService.generateToken(userDetails));
     }
 }
